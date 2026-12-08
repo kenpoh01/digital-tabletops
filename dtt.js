@@ -62,6 +62,25 @@ Hooks.once("init", () => {
 			game.socket.emit("module.digital-tabletops", { action: "lockPan" });
 		},
 	});
+
+	game.settings.register("digital-tabletops", "snapToGrid", {
+		name: "Snap touch movement to grid",
+		hint: "Tokens moved by the touchscreen jump from grid space to grid space instead of following the touch point exactly.",
+		scope: "world",
+		config: true,
+		type: Boolean,
+		default: false,
+	});
+
+	game.settings.register("digital-tabletops", "snapStickiness", {
+		name: "Snap stickiness (% of a grid space)",
+		hint: "How far past the halfway point a touch must move before its token changes grid space. Stops a mini resting near a grid line from flickering between two spaces. 0 = none.",
+		scope: "world",
+		config: true,
+		type: Number,
+		range: { min: 0, max: 45, step: 5 },
+		default: 25,
+	});
 });
 
 Hooks.once("ready", () => {
@@ -249,6 +268,11 @@ Hooks.on("updateToken", (tokenDocument, changes, options, userId) => {
 	}
 
 	if ("x" in changes || "y" in changes) {
+		// Snapped touch moves: echo the raw touch position, not the snapped one (see moveTokenFromTouch).
+		if (options?.dttRaw) {
+			sendTokenMove(tokenDocument.id, options.dttRaw.x, options.dttRaw.y);
+			return;
+		}
 		const movementData = {
 			type: "TOKEN_MOVE",
 			id: tokenDocument.id,
@@ -316,13 +340,7 @@ function connectWebSocket() {
 				const tokenDocument = canvas.scene.tokens.get(data.id);
 				if (tokenDocument) {
 					if (tokenDocument.isOwner) {
-						await tokenDocument.update(
-							{
-								x: data.x,
-								y: data.y,
-							},
-							{ animate: false },
-						);
+						await moveTokenFromTouch(tokenDocument, data.x, data.y);
 					} else {
 						console.warn("User lacks permission to move token");
 					}
@@ -385,6 +403,44 @@ function sendInitialData() {
 	}
 	sendTokens();
 	sendViewport();
+}
+
+function sendTokenMove(id, x, y) {
+	if (!socket || socket.readyState !== WebSocket.OPEN) return;
+	socket.send(JSON.stringify({ type: "TOKEN_MOVE", id, x, y }));
+}
+
+/**
+ * Apply a position received from the touch client.
+ *
+ * With snapping on, the token's document gets the snapped position, but the touch client is always
+ * sent the raw position back. The client appears to track each token from the TOKEN_MOVE positions
+ * it receives, so echoing a snapped position (or nothing, when the token stays in the same space)
+ * stops small touch movements from ever adding up, and the token never moves.
+ */
+async function moveTokenFromTouch(tokenDocument, x, y) {
+	if (!game.settings.get("digital-tabletops", "snapToGrid")) {
+		await tokenDocument.update({ x, y }, { animate: false });
+		return;
+	}
+
+	// Hysteresis: only change space once the touch is clearly past the boundary.
+	const stickiness = (Number(game.settings.get("digital-tabletops", "snapStickiness")) || 0) / 100;
+	const limit = canvas.grid.size * (0.5 + stickiness);
+	const leftSpace = Math.abs(x - tokenDocument.x) > limit || Math.abs(y - tokenDocument.y) > limit;
+	const target = leftSpace ? snapTokenPosition(tokenDocument, x, y) : null;
+
+	if (!target || (target.x === tokenDocument.x && target.y === tokenDocument.y)) {
+		sendTokenMove(tokenDocument.id, x, y);
+		return;
+	}
+	await tokenDocument.update({ x: target.x, y: target.y }, { animate: false, dttRaw: { x, y } });
+}
+
+function snapTokenPosition(tokenDocument, x, y) {
+	const token = tokenDocument.object;
+	if (token?.getSnappedPosition) return token.getSnappedPosition({ x, y });
+	return canvas.grid.getSnappedPoint({ x, y }, { mode: CONST.GRID_SNAPPING_MODES.TOP_LEFT_CORNER });
 }
 
 function sendTokens() {
