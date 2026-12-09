@@ -1,63 +1,61 @@
-# digital-tabletops
-The repo contains source code for the Digital TableTops Foundry VTT module and binaries (not source) for the accompanying client software.
+# Digital Tabletops (Table Fork)
 
-The touch client allows you to use a compatible infrared (IR) touch frame device in Arkenforge or Foundry **on the same computer as the GM view**.
-Until now, you had to use a separate computer just for touch input. But not anymore! Now you can use a single computer for everything.
+A fork of [Digital Tabletops](https://github.com/DigitalTableTops/digital-tabletops) by Digital TableTops, for playing in person on a TV laid flat on the table with an IR touch frame. Physical minis move their Foundry tokens, and this fork adds the features I wanted at my own table.
 
-It sends special packets to the touch device using HID that causes it to enter into a direct communication mode.
-While in this mode, no touch data is sent to the OS as regular input. So the mouse cursor will not move to the location of the touch.
-Instead, the raw touch data is parsed by the Digital TableTops client and sent directly to your VTT of choice.
+It uses the **original Digital TableTops touch program** (available from [digitaltabletops.com](https://digitaltabletops.com)) and the same WebSocket protocol, so nothing changes on that side.
 
-This functionality is built in to my own free VTT, the Digital TableTops VTT found on Steam here: [store.steampowered.com/app/3073720/Digital_TableTops_VTT/](https://store.steampowered.com/app/3073720/Digital_TableTops_VTT/)
-Therefore, you should **NOT** be using this extra software if using my own VTT. It is not necessary.
-My VTT is 100% free, no strings attached. Very easy to use and lightweight.
-But I understand some people need the extra features found in a commercial VTT like Arkenforge or Foundry.
+## What this fork adds
 
-I've tested it with various IR frame models from: 
+- **Snap to grid for touch moves.** You can choose one of three modes:
+  - *While moving*: the token jumps from square to square as the mini slides.
+  - *When mini stops*: the token follows smoothly, then snaps once the mini has been still briefly.
+  - *Off*: the original behaviour.
 
-- Greentouch
-- SpecialTouch
-- TouchSmith
-- TouchWo
-- XintaiTouch
-- YCLTouch
+  **Snap stickiness** stops a mini resting near a grid line from flickering between squares because of IR sensor noise. A **jitter deadzone** does the same for the non-snapping modes.
+- **Movement ruler.** While a mini moves its token, the ruler shades the shortest path around walls from where the move started, labelled `squares / Movement`. Green means within Movement, yellow means up to Movement + 3, red means up to Movement + 5, and dark red means beyond that. Both band widths are configurable. If the destination can't be reached, the ruler says "blocked". It clears a few seconds after the mini stops.
+- **Walls block touch movement.** A token won't follow its mini through a wall that blocks movement. It waits at the last legal spot until the mini comes back.
+- **Keep TV tokens unselected.** Any token the TV user selects is released straight away, so the TV keeps the combined vision of every token it owns.
+- **Debug: trace TV selections** logs what selected a token on the TV.
+- **Show welcome dialog to GM** can be turned off.
 
-I have confirmed the following manufacturers are **NOT** compatible:
+### Movement values
 
-- Chengying
-- DeYoWo
+The ruler reads movement in grid squares:
 
-I'd need the access to their programming guide to determine what payload to send the device. Since I do not sell those, I have no plans to acquire that information. But if you get it from them, feel free to pass it along and I will add support!
+- **Fragged Empire 2E** (`foundry-fe2`): the system's computed movement, which is Mobility plus effects.
+- **Draw Steel** (`draw-steel`): `system.movement.value`.
+- **Any token:** a flag override, which is useful when a PC's sheet lives outside Foundry:
+  ```js
+  canvas.tokens.controlled[0].document.setFlag("digital-tabletops-table", "movement", 4);
+  ```
 
-Please keep in mind that I cannot guarantee **ANY** IR touch device is compatible other than the ones I sell on my website, [digitaltabletops.com](https://digitaltabletops.com/)
+Other systems show distance only. To add one, extend `getMovement()` in `ruler.js`.
 
-My software will tell you instantly whether your IR touch frame is compatible. It will also detect if it *might* be compatible. If this is the case, download the [IRTouchUtility.zip](https://github.com/DigitalTableTops/digital-tabletops/releases/latest/download/IRTouchUtility.zip) from the latest releases. If it shows up fine in that program, all I'd need is the PID and VID listed in that program. You can send them to [mark@digitaltabletops.com](mark@digitaltabletops.com)
+## Install
 
-## Installation
-No installation is required for the Digital TableTops touch client. Simply download the executable for your operating system from the latest release [here](https://github.com/DigitalTableTops/digital-tabletops/releases/latest/)
+In Foundry, go to **Add-on Modules → Install Module** and paste this manifest URL:
 
-To install the Foundry module, follow the usual steps:
+```
+https://github.com/kenpoh01/digital-tabletops/releases/latest/download/module.json
+```
 
-1. Open the Foundry VTT Setup screen.
-2. Go to the **Add-on Modules** tab.
-3. Click the **Install Module** button.
-4. Paste the following URL into the **Manifest URL** field at the bottom:
-   `https://github.com/DigitalTableTops/digital-tabletops/blob/main/module.json`
-5. Click **Install**.
+Then **disable the original Digital Tabletops** in your world and enable this one. Both use the same touch-program port, so don't run them together.
 
+### Setup (same as the original)
 
-## Configuration
-For the touch client in Arkenforge:
-It should show up automatically in the list of available touch devices in the appropriate menu. Simply click pair and it should pair automatically.
+1. Create a Foundry user named **TV** and log into it in its own browser window, fullscreen on the TV.
+2. Run the Digital TableTops touch program on the same computer. Calibrate it with its window on the TV screen.
+3. Give the TV user **Owner** on every PC actor whose vision the table should share.
+4. Set the TV's physical width in the module settings. The "zoom to scale" button needs it.
 
-For the touch client in Foundry:
-Create a user account called "TV" and log into it on a separate browser from the GM view. This "TV" user should be shown on the TV (of course).
-You can edit the port, but it is not recommended unless a conflict is present.
-You should measure the physical size of your TV and enter it in the startup screen when Foundry first loads. This is required if using the "zoom to scale" button.
+## Releasing (for me)
 
-## License
-Digital TableTops is licensed under the GNU Affero General Public License v3.0 - see the [LICENSE](LICENSE) file for details.
+1. Commit your changes.
+2. Tag a version and push the tag: `git tag v1.1.1 && git push origin v1.1.1`. In GitHub Desktop, go to *History*, right-click the commit, choose *Create Tag…*, then push.
+3. The **Release** workflow stamps the version into `module.json` and publishes `module.json` and `module.zip`. Foundry then offers the update.
 
-## Terms of Use
-- **Personal & non-commercial use** is free and permitted
-- **Commercial use** is prohibited without a separate commercial license
+## Credits and licence
+
+- The original module and the touch program are by **Digital TableTops**. The upstream repository's `LICENSE` file is AGPLv3, and its `module.json` lists CC-BY-NC-4.0. The author has asked that the module not be commercialised, and this fork respects that.
+- The pathfinding in `ruler.js` is adapted from [SharedControl](https://github.com/sgshryock/shared-control) (MIT). See `THIRD_PARTY_NOTICES.md`.
+- Fork changes were written with help from an AI assistant (Claude).

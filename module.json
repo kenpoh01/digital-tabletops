@@ -1,23 +1,27 @@
 {
-  "id": "digital-tabletops",
-  "title": "Digital Tabletops",
-  "description": "Adds controls useful for in-person sessions on a large format display (such as a TV). Can connect with my external program to receive coordinates of touch events from an infrared touch device.",
-  "version": "1.0.6",
+  "id": "digital-tabletops-table",
+  "title": "Digital Tabletops (Table Fork)",
+  "description": "Fork of Digital Tabletops for in-person play on a TV with an IR touch frame. Adds snap-to-grid for touch moves, a pathfinding movement ruler, wall blocking, and shared vision for the TV user. Works with the original Digital TableTops touch program.",
+  "version": "1.1.0",
   "compatibility": {
     "minimum": "13",
     "verified": "14"
   },
-  "license": "CC-BY-NC-4.0",
+  "license": "LICENSE",
   "authors": [
     {
-      "name": "Digital TableTops",
-      "email": "mark@digitaltabletops.com",
+      "name": "Digital TableTops (original module and touch program)",
       "url": "https://digitaltabletops.com"
-     }
+    },
+    {
+      "name": "Ivan (fork)",
+      "url": "https://github.com/kenpoh01"
+    }
   ],
   "socket": true,
-  "esmodules": [ "dtt.js"],
-  "url": "https://digitaltabletops.com",
-  "manifest": "https://github.com/DigitalTableTops/digital-tabletops/releases/latest/download/module.json",
-  "download": "https://github.com/DigitalTableTops/digital-tabletops/releases/latest/download/digital-tabletops.zip"
+  "esmodules": ["dtt.js"],
+  "url": "https://github.com/kenpoh01/digital-tabletops",
+  "bugs": "https://github.com/kenpoh01/digital-tabletops/issues",
+  "manifest": "https://github.com/kenpoh01/digital-tabletops/releases/latest/download/module.json",
+  "download": "https://github.com/kenpoh01/digital-tabletops/releases/latest/download/module.zip"
 }
