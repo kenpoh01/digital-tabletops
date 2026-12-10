@@ -4,6 +4,10 @@ A fork of [Digital Tabletops](https://github.com/DigitalTableTops/digital-tablet
 
 It uses the **original Digital TableTops touch program** (available from [digitaltabletops.com](https://digitaltabletops.com)) and the same WebSocket protocol, so nothing changes on that side.
 
+
+https://github.com/user-attachments/assets/57507593-95b4-48e5-b742-61929f83d99b
+
+
 ## What this fork adds
 
 - **Snap to grid for touch moves.** You can choose one of three modes:
