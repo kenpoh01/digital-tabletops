@@ -4,6 +4,11 @@ A fork of [Digital Tabletops](https://github.com/DigitalTableTops/digital-tablet
 
 It uses the **original Digital TableTops touch program** (available from [digitaltabletops.com](https://digitaltabletops.com)) and the same WebSocket protocol, so nothing changes on that side.
 
+### Built on the work of
+
+- **[Digital Tabletops](https://github.com/DigitalTableTops/digital-tabletops) by Digital TableTops**: the original Foundry module and the touch program it talks to. This fork exists because of their work.
+- **[SharedControl](https://github.com/sgshryock/shared-control) by Gordon Shryock**: the movement ruler's pathfinding is adapted from SharedControl's A* code, and its design follows SharedControl's path preview: shaded squares along the route, colour bands against the token's speed, and distances measured with Foundry's own grid rules. Used under the MIT License (see `THIRD_PARTY_NOTICES.md`).
+
 
 https://github.com/user-attachments/assets/57507593-95b4-48e5-b742-61929f83d99b
 
@@ -61,5 +66,5 @@ Then **disable the original Digital Tabletops** in your world and enable this on
 ## Credits and licence
 
 - The original module and the touch program are by **Digital TableTops**. The upstream repository's `LICENSE` file is AGPLv3, and its `module.json` lists CC-BY-NC-4.0. The author has asked that the module not be commercialised, and this fork respects that.
-- The pathfinding in `ruler.js` is adapted from [SharedControl](https://github.com/sgshryock/shared-control) (MIT). See `THIRD_PARTY_NOTICES.md`.
+- The movement ruler (`ruler.js`) adapts pathfinding code and the path-preview design from [SharedControl](https://github.com/sgshryock/shared-control) by Gordon Shryock, under the MIT License. Its copyright notice and licence text are in `THIRD_PARTY_NOTICES.md`.
 - Fork changes were written with help from an AI assistant (Claude).
